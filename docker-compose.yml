@@ -23,6 +23,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-bd:5432/${BD_NAME}
       SPRING_DATASOURCE_USERNAME: ${BD_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${BD_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION}
     depends_on:
       - postgres-bd
     ports:
