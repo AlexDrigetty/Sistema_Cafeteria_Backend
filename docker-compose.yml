@@ -1,0 +1,39 @@
+services:
+  postgres-bd:
+    image: postgres:15-alpine
+    container_name: cafeteria-postgres
+    environment:
+      POSTGRES_USER: ${BD_USERNAME}
+      POSTGRES_PASSWORD: ${BD_PASSWORD}
+      POSTGRES_DB: ${BD_NAME}
+      
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - cafeteria-net
+
+  backend:
+    build: .
+    container_name: cafeteria_backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-bd:5432/${BD_NAME}
+      SPRING_DATASOURCE_USERNAME: ${BD_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${BD_PASSWORD}
+    depends_on:
+      - postgres-bd
+    ports:
+      - "8080:8080"
+    networks:
+      - cafeteria-net
+
+volumes:
+  postgres_data:
+
+
+networks:
+  cafeteria-net:
+    driver: bridge
