@@ -5,6 +5,6 @@ public record ProductoResponseDTO(
         String nombre,
         Double precio,
         Integer stock,
-        Long categoriaId
+        CategoriaResumenResponseDTO categoria
 ) {
 }

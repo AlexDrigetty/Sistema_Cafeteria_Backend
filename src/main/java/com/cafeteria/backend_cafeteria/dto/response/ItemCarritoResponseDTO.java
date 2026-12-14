@@ -4,6 +4,7 @@ public record ItemCarritoResponseDTO(
         Long id,
         Long productoId,
         String nombreProducto,
+        String nombreCategoria,
         double precioUnitario,
         Integer cantidad,
         double subtotal
