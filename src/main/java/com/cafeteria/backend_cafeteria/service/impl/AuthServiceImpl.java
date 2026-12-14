@@ -7,6 +7,7 @@ import com.cafeteria.backend_cafeteria.dto.request.RegistroRequestDTO;
 import com.cafeteria.backend_cafeteria.dto.response.LoginResponseDto;
 import com.cafeteria.backend_cafeteria.dto.response.RegistroResponseDTO;
 import com.cafeteria.backend_cafeteria.entity.Usuario;
+import com.cafeteria.backend_cafeteria.mapper.UsuarioMapper;
 import com.cafeteria.backend_cafeteria.repository.UsuarioRepository;
 import com.cafeteria.backend_cafeteria.service.AuthService;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authentication;
     private final JwtService jwtService;
+    private final UsuarioMapper usuarioMapper;
 
     @Override
     public RegistroResponseDTO registro(RegistroRequestDTO dto) {
@@ -34,15 +36,13 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException("Ya existe un usuario con el correo: " + dto.email());
         }
 
-        Usuario usuario = new Usuario();
-        usuario.setNombre(dto.nombre());
-        usuario.setEmail(dto.email());
-        usuario.setPassword(passwordEncoder.encode(dto.password()));
-        usuario.setRol(RolUsuario.CLIENTE);
+        Usuario u = usuarioMapper.toEntity(dto);
+        u.setPassword(passwordEncoder.encode(dto.password()));
+        u.setRol(RolUsuario.CLIENTE);
 
-        usuarioRepository.save(usuario);
+        usuarioRepository.save(u);
 
-        return new RegistroResponseDTO(usuario.getNombre(), usuario.getEmail(), usuario.getRol());
+        return usuarioMapper.toRegistroResponseDTO(u);
     }
 
     @Override
@@ -56,6 +56,6 @@ public class AuthServiceImpl implements AuthService {
 
         String token = jwtService.generarToken(correo);
 
-        return new LoginResponseDto(token, "Login Exitoso", correo.getRol());
+        return usuarioMapper.toLoginResponseDTO(correo, token);
     }
 }

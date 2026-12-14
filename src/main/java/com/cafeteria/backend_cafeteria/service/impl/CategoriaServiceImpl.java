@@ -3,6 +3,7 @@ package com.cafeteria.backend_cafeteria.service.impl;
 import com.cafeteria.backend_cafeteria.dto.request.CategoriaRequestDTO;
 import com.cafeteria.backend_cafeteria.dto.response.CategoriaResponseDTO;
 import com.cafeteria.backend_cafeteria.entity.Categoria;
+import com.cafeteria.backend_cafeteria.mapper.CategoriaMapper;
 import com.cafeteria.backend_cafeteria.repository.CategoriaRepository;
 import com.cafeteria.backend_cafeteria.service.CategoriaService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import java.util.List;
 public class CategoriaServiceImpl implements CategoriaService {
 
     private final CategoriaRepository categoriaRepository;
+    private final CategoriaMapper categoriaMapper;
 
     @Override
     public CategoriaResponseDTO crearCategoria(CategoriaRequestDTO dto) {
@@ -23,7 +25,7 @@ public class CategoriaServiceImpl implements CategoriaService {
         c.setNombre(dto.nombre());
         categoriaRepository.save(c);
 
-        return new CategoriaResponseDTO(c.getId(), c.getNombre());
+        return categoriaMapper.toResponseDTO(c) ;
     }
 
     @Override
@@ -32,6 +34,6 @@ public class CategoriaServiceImpl implements CategoriaService {
         List<Categoria> listar = categoriaRepository.findAll();
 
         return listar.stream()
-                .map(c -> new CategoriaResponseDTO(c.getId(), c.getNombre())).toList();
+                .map(categoriaMapper::toResponseDTO).toList();
     }
 }

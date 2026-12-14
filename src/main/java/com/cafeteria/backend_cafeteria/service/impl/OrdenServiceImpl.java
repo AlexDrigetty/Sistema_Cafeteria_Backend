@@ -10,6 +10,7 @@ import com.cafeteria.backend_cafeteria.entity.*;
 import com.cafeteria.backend_cafeteria.exceptions.errores.CarritoNoEncontrado;
 import com.cafeteria.backend_cafeteria.exceptions.errores.ProductoNoEncontrado;
 import com.cafeteria.backend_cafeteria.exceptions.errores.StockInsuficienteException;
+import com.cafeteria.backend_cafeteria.mapper.OrdenMapper;
 import com.cafeteria.backend_cafeteria.repository.CarritoRepository;
 import com.cafeteria.backend_cafeteria.repository.OrdenRepository;
 import com.cafeteria.backend_cafeteria.repository.ProductoRepository;
@@ -32,6 +33,7 @@ public class OrdenServiceImpl implements OrdenService {
     private final ProductoRepository productoRepository;
     private final OrdenRepository ordenRepository;
     private final UsuarioRepository usuarioRepository;
+    private final OrdenMapper ordenMapper;
 
     @Override
     @Transactional
@@ -88,19 +90,7 @@ public class OrdenServiceImpl implements OrdenService {
 
         carritoRepository.delete(carrito);
 
-        return new OrdenResponseDTO(
-                orden.getId(),
-                orden.getFecha(),
-                orden.getEstado(),
-                orden.getDetalles().stream()
-                        .map(de-> new DetalleOrdenResponseDTO(
-                                de.getId(),
-                                de.getNombreProducto(),
-                                de.getPrecio(),
-                                de.getCantidad(),
-                                de.getSubtotal()))
-                        .toList(),
-                orden.getTotal());
+        return ordenMapper.toResponseDTO(orden);
     }
 
     @Override
@@ -108,13 +98,7 @@ public class OrdenServiceImpl implements OrdenService {
     public List<OrdenAdminResponseDTO> obtenerOrdenes() {
         return ordenRepository.findAll()
                 .stream()
-                .map(o ->
-                        new OrdenAdminResponseDTO(
-                                o.getId(),
-                                o.getFecha(),
-                                o.getUsuario() != null ? o.getUsuario().getEmail() : "Anonimo",
-                                o.getTotal(),
-                                o.getEstado()))
+                .map(ordenMapper::toResponseAdminDTO)
                 .toList();
     }
 
@@ -133,8 +117,6 @@ public class OrdenServiceImpl implements OrdenService {
         orden.setEstado(nuevoEstado);
         ordenRepository.save(orden);
 
-        String emailCliente = orden.getUsuario() != null ? orden.getUsuario().getEmail() : "Anonimo";
-
-        return new OrdenAdminResponseDTO(orden.getId(), orden.getFecha(), emailCliente, orden.getTotal(), orden.getEstado());
+        return ordenMapper.toResponseAdminDTO(orden);
     }
 }

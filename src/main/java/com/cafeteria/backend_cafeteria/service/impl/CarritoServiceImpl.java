@@ -9,6 +9,8 @@ import com.cafeteria.backend_cafeteria.entity.Producto;
 import com.cafeteria.backend_cafeteria.exceptions.errores.CarritoNoEncontrado;
 import com.cafeteria.backend_cafeteria.exceptions.errores.ProductoNoEncontrado;
 import com.cafeteria.backend_cafeteria.exceptions.errores.StockInsuficienteException;
+import com.cafeteria.backend_cafeteria.mapper.CarritoMapper;
+import com.cafeteria.backend_cafeteria.mapper.ItemCarritoMapper;
 import com.cafeteria.backend_cafeteria.repository.CarritoRepository;
 import com.cafeteria.backend_cafeteria.repository.ProductoRepository;
 import com.cafeteria.backend_cafeteria.service.CarritoService;
@@ -25,6 +27,7 @@ public class CarritoServiceImpl implements  CarritoService{
 
     private final CarritoRepository carritoRepository;
     private final ProductoRepository productoRepository;
+    private final CarritoMapper carritoMapper;
 
     @Transactional
     @Override
@@ -39,9 +42,9 @@ public class CarritoServiceImpl implements  CarritoService{
         Carrito carrito = Optional.ofNullable(dto.carritoId())
                 .flatMap(carritoRepository::findById)
                 .orElseGet(()-> {
-                   Carrito nuevo = new Carrito();
-                   nuevo.setFechaCreacion(LocalDateTime.now());
-                   return carritoRepository.save(nuevo);
+                    Carrito nuevo = new Carrito();
+                    nuevo.setFechaCreacion(LocalDateTime.now());
+                    return carritoRepository.save(nuevo);
                 });
 
         ItemCarrito itemExiste = carrito.getItemCarrito().stream()
@@ -49,9 +52,8 @@ public class CarritoServiceImpl implements  CarritoService{
                 .findFirst()
                 .orElse(null);
 
-
         if (itemExiste != null){
-             itemExiste.setCantidad(itemExiste.getCantidad() + dto.cantidad());
+            itemExiste.setCantidad(itemExiste.getCantidad() + dto.cantidad());
         } else {
             ItemCarrito item = new ItemCarrito();
             item.setCarrito(carrito);
@@ -62,18 +64,7 @@ public class CarritoServiceImpl implements  CarritoService{
         }
 
         carritoRepository.save(carrito);
-
-        return new CarritoResponseDTO(carrito.getId(), carrito.getItemCarrito()
-                .stream()
-                .map(item -> new ItemCarritoResponseDTO(
-                        item.getId(),
-                        item.getProducto().getId(),
-                        item.getProducto().getNombre(),
-                        item.getProducto().getPrecio(),
-                        item.getCantidad(),
-                        item.calcularTotalItem())).toList(),
-                carrito.calcularSubTotal());
-
+        return carritoMapper.toResponseDTO(carrito);
     }
 
     @Override
@@ -81,16 +72,6 @@ public class CarritoServiceImpl implements  CarritoService{
         Carrito carrito = carritoRepository.findById(carritoId).orElseThrow(
                 ()-> new CarritoNoEncontrado("No se ha encontrado el carrito con el id: " + carritoId)
         );
-
-        return new CarritoResponseDTO(carrito.getId(), carrito.getItemCarrito()
-                .stream()
-                .map(item -> new ItemCarritoResponseDTO(
-                        item.getId(),
-                        item.getProducto().getId(),
-                        item.getProducto().getNombre(),
-                        item.getProducto().getPrecio(),
-                        item.getCantidad(),
-                        item.calcularTotalItem())).toList(),
-                carrito.calcularSubTotal());
+        return carritoMapper.toResponseDTO(carrito);
     }
 }
